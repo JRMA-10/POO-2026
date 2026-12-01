@@ -29,13 +29,8 @@ class Database:
                 email TEXT NOT NULL,
                 fone TEXT,
                 senha TEXT NOT NULL, 
-                imagem TEXT NOT NULL
+                imagem TEXT 
             );
-        """)
-
-        cls.execute("""
-            ALTER TABLE cliente
-            ADD imagem TEXT NOT NULL;
         """)
 
         # --------------------- Tabela Profissional ---------------------
@@ -46,14 +41,9 @@ class Database:
                 email TEXT NOT NULL,
                 especialidade TEXT NULL,
                 senha TEXT NOT NULL, 
-                imagem TEXT NOT NULL
+                imagem TEXT
             );
         """)
-        cls.execute("""
-            ALTER TABLE profissional
-            ADD imagem TEXT NOT NULL;
-        """)
-
         # --------------------- Tabela Servico ---------------------
         cls.execute("""
             CREATE TABLE IF NOT EXISTS servico (

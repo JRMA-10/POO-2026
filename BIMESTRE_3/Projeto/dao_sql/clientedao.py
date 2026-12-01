@@ -15,17 +15,17 @@ class ClienteDAO(DAO):
     @classmethod
     def listar(cls):
         cls.abrir()
-        sql = "SELECT * FROM cliente"
+        sql = "SELECT id, nome, email, fone, senha, imagem FROM cliente"
         cursor = cls.execute(sql)
         rows = cursor.fetchall()
-        objs = [Cliente(id, nome, email, fone, senha) for (id, nome, email, fone, senha) in rows]
+        objs = [Cliente(id, nome, email, fone, senha, imagem) for (id, nome, email, fone, senha, imagem) in rows]
         cls.fechar()
         return objs
 
     @classmethod
     def listar_id(cls, id):
         cls.abrir()
-        sql = "SELECT * FROM cliente WHERE id = ?"
+        sql = "SELECT id, nome, email, fone, senha, imagem FROM cliente WHERE id = ?"
         cursor = cls.execute(sql, (id,))
         row = cursor.fetchone()
         obj = Cliente(*row) if row else None
@@ -36,10 +36,10 @@ class ClienteDAO(DAO):
     def atualizar(cls, obj):
         cls.abrir()
         sql = """
-            UPDATE cliente SET nome=?, email=?, fone=?, senha=?
+            UPDATE cliente SET nome=?, email=?, fone=?, senha=?, imagem=?
             WHERE id=?
         """
-        cls.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_fone(), obj.get_senha(), obj.get_id()))
+        cls.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_fone(), obj.get_senha(), obj.get_imagem(), obj.get_id()))
         cls.fechar()
 
     @classmethod

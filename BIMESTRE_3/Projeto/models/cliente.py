@@ -1,12 +1,12 @@
 # Definindo entidade
 class Cliente: 
-    def __init__(self, id, nome, email, fone, senha): 
+    def __init__(self, id, nome, email, fone, senha, imagem=''): 
         self.set_id(id)
         self.set_nome(nome)
         self.set_email(email)
         self.set_fone(fone)
         self.set_senha(senha)
-        self.set_imagem("")
+        self.set_imagem(imagem)
 
     def set_id(self, id): 
         if id < 0: raise ValueError('Id deve ser positivo!')

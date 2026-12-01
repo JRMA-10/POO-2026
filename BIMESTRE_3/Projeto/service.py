@@ -32,9 +32,10 @@ class Service:
     def cliente_atualizar(id, nome, email, fone, senha, foto):
         clientes = ClienteDAO().listar()
         for c in clientes: 
-            if c.get_email().strip() == email.strip() or email.strip() == 'admin': raise ValueError('Email igual a existente')
+            #if c.get_email().strip() == email.strip() or email.strip() == 'admin': raise ValueError('Email igual a existente')
+            if email.strip() == 'admin': raise ValueError('Email igual a existente')
         obj = Cliente(id, nome, email, fone, senha)
-        obj.set_foto(foto)
+        obj.set_imagem(foto)
         ClienteDAO().atualizar(obj)
 
     @staticmethod
@@ -286,6 +287,7 @@ class Service:
             horario = HorarioDAO().listar_id(id_horario)
             if horario.get_id_profissional() == id and horario.get_confirmado(): raise ValueError
             ProfissionalDAO().excluir(id)
+
     @staticmethod
     def profissional_autenticar(email, senha): # Aqui ocorre a autenticação
         for c in Service.profissional_listar():
@@ -296,7 +298,7 @@ class Service:
     @staticmethod
     def total_meus_atendimentos(id_profissional, dt_inicial, dt_final):
         servicos = ServicoDAO().listar()
-        servicos.sort(key=lambda obj: obj.get_descricao().casefold())
+        servicos.sort(key = lambda obj: obj.get_descricao().casefold())
         dic = {s.get_id(): 0 for s in servicos}
         for h in HorarioDAO().listar():
             if h.get_confirmado() and h.get_id_profissional() == id_profissional and h.get_id_servico() in dic and dt_inicial <= h.get_data().date() <= dt_final:
