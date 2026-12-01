@@ -11,7 +11,7 @@ class TotalizarMeusAtendimentosUI:
         lista_periodica = Service.totalizar_atendimentos_profissionais(data_inicial, data_final, st.session_state["usuario_id"])
         
         dados = {
-            "Dia": i for i in lista_periodica,
+            "Dia": ,
             "Atendimentos": ,
             "quantidade_de_atendimentos": lista_periodica,
         }

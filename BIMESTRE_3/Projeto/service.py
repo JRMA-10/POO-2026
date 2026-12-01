@@ -294,33 +294,11 @@ class Service:
         return None
 
     @staticmethod
-    def totalizar_atendimentos_profissionais(inicio, fim, id_profissional):
-        data_inicio = inicio[:10]
-        data_inicio = datetime.strptime(data_inicio, "%d/%m/%Y")
-
-        data_fim = fim[:10]
-        data_fim = datetime.strptime(data_fim, "%d/%m/%Y")
-
-        atendimentos = Service.atendimento_listar()
-        horarios = Service.horario_listar()
-        atendimentos_profissional = []
-
-        for a in atendimentos: 
-            id_horario = a.get_id_horario()
-            horario = Service.horario_listar_id(id_horario)
-            if horario.get_id_profissional == id_profissional: 
-                atendimentos_profissional.append(a)
-
-        # filtro
-        atendimentos_tempo = []
-        for ap in atendimentos_profissional: 
-            horario = ap.get_id_horario()
-            horario_obj = Service.horario_listar_id(horario)
-            # Transformando horário: 
-            data = horario_obj.get_data().strftime("%d/%m/%Y %M:%H")
-            data = data[:10]
-            data = datetime.strptime(data, "%d/%m/%Y")
-            if data_inicio <= data <= data_fim: 
-                atendimentos_tempo.append(ap)
-    
-        return atendimentos_tempo
+    def total_meus_atendimentos(id_profissional, dt_inicial, dt_final):
+        servicos = ServicoDAO().listar()
+        servicos.sort(key=lambda obj: obj.get_descricao().casefold())
+        dic = {s.get_id(): 0 for s in servicos}
+        for h in HorarioDAO().listar():
+            if h.get_confirmado() and h.get_id_profissional() == id_profissional and h.get_id_servico() in dic and dt_inicial <= h.get_data().date() <= dt_final:
+                dic[h.get_id_servico()] += 1
+        return dic
