@@ -29,13 +29,12 @@ class Service:
     def cliente_listar_id(id):
         return ClienteDAO().listar_id(id)
     @staticmethod
-    def cliente_atualizar(id, nome, email, fone, senha, foto):
+    def cliente_atualizar(id, nome, email, fone, senha, foto, imagem=''):
         clientes = ClienteDAO().listar()
         for c in clientes: 
             #if c.get_email().strip() == email.strip() or email.strip() == 'admin': raise ValueError('Email igual a existente')
             if email.strip() == 'admin': raise ValueError('Email igual a existente')
-        obj = Cliente(id, nome, email, fone, senha)
-        obj.set_imagem(foto)
+        obj = Cliente(id, nome, email, fone, senha, imagem)
         ClienteDAO().atualizar(obj)
 
     @staticmethod
@@ -89,7 +88,7 @@ class Service:
         horarios = HorarioDAO().listar()
         for h in horarios: 
             profissional = h.get_id_profissional()
-            if h.get_data() == data and profissional == id_profissional: raise ValueError
+            if h.get_data() == data and profissional == id_profissional: raise ValueError()
         c = Horario(0, data)
         c.set_confirmado(confirmado)
         c.set_id_cliente(id_cliente)
@@ -109,7 +108,7 @@ class Service:
         horarios = HorarioDAO().listar()
         for h in horarios: 
             profissional = h.get_id_profissional()
-            if h.get_data() == data and profissional == id_profissional: raise ValueError
+            #if h.get_data() == data and profissional == id_profissional: raise ValueError
         c = Horario(id, data)
         c.set_confirmado(confirmado)
         c.set_id_cliente(id_cliente)
@@ -255,11 +254,11 @@ class Service:
         AtendimentoItensDAO().excluir(id)
      
     @staticmethod
-    def profissional_inserir(nome, email, especialidade, senha):
+    def profissional_inserir(nome, email, especialidade, senha, imagem=''):
         profissionais = ProfissionalDAO().listar()
         for p in profissionais: 
             if p.get_email().strip() == email.strip(): raise ValueError
-        obj = Profissional(0, nome, email, especialidade, senha)
+        obj = Profissional(0, nome, email, especialidade, senha, imagem)
         ProfissionalDAO().inserir(obj)
 
     @staticmethod
@@ -274,9 +273,9 @@ class Service:
     def profissional_atualizar(id, nome, email, especialidade, senha, imagem = ""):
         profissionais = ProfissionalDAO().listar()
         for p in profissionais: 
-            if p.get_email().strip() == email.strip() or email.strip() == 'admin': raise ValueError
-        obj = Profissional(id, nome, email, especialidade, senha)
-        obj.set_imagem(imagem)
+            #if p.get_email().strip() == email.strip() or email.strip() == 'admin': raise ValueError
+            if email.strip() == 'admin': raise ValueError
+        obj = Profissional(id, nome, email, especialidade, senha, imagem)
         ProfissionalDAO().atualizar(obj)
 
     @staticmethod

@@ -5,14 +5,13 @@ import base64
 
 class PerfilClienteUI:
     def main():
-
         st.header("Meus Dados")
         id_cliente = st.session_state['usuario_id']
         imagem_em_texto = Service.cliente_listar_id(id_cliente).get_imagem()
         if imagem_em_texto:
             try:
                 bytes_recuperados = base64.b64decode(imagem_em_texto)
-                st.image(bytes_recuperados, width=150)
+                st.image(bytes_recuperados, width=120)
             except Exception:
                 st.warning("Nenhuma imagem válida encontrada. Faça o upload abaixo.")
                 imagem_em_texto = ""

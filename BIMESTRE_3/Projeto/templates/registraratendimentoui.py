@@ -34,7 +34,7 @@ class RegistrarAtendimentoUI:
         atendimento = st.selectbox("Selecione um atendimento", atendimentos)
         servico = st.selectbox("Selecione um serviço", servicos)
         qnt = st.number_input("Informe a quantidade", min_value = 1, step = 1)
-        valor = st.number_input("Valor", servico.get_valor() * qnt, disabled = True)
+        if servico != None: valor = st.number_input("Valor", servico.get_valor() * qnt, disabled = True)
         if st.button('Enviar'):
             try: 
                 Service.atendimento_itens_inserir(atendimento.get_id(), servico.get_id(), qnt, valor)

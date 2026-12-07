@@ -1,24 +1,28 @@
 from dao_sql.dao import DAO
 from models.horario import Horario
+from datetime import datetime
 
 class HorarioDAO(DAO):
     @classmethod
     def inserir(cls, obj):
         cls.abrir()
         sql = """
-            INSERT INTO horario (data)
-            VALUES (?)
+            INSERT INTO horario (data, confirmado, id_cliente, id_servico, id_profissional)
+            VALUES (?, ?, ?, ?, ?)
         """
-        cls.execute(sql, (obj.get_data()))
+        cls.execute(sql, (obj.get_data(), obj.get_confirmado(), obj.get_id_cliente(), obj.get_id_servico(), obj.get_id_profissional()))
         cls.fechar()
 
     @classmethod
     def listar(cls):
         cls.abrir()
-        sql = "SELECT * FROM horario"
+        sql = "SELECT id, data, confirmado, id_cliente, id_servico, id_profissional FROM horario"
         cursor = cls.execute(sql)
         rows = cursor.fetchall()
-        objs = [Horario(id, data, confirmado, id_cliente, id_servico, id_profissional) for (id, data, confirmado, id_cliente, id_servico, id_profissional) in rows]
+        objs = [
+        Horario(id, datetime.fromisoformat(data), confirmado, id_cliente, id_servico, id_profissional)
+        for (id, data, confirmado, id_cliente, id_servico, id_profissional) in rows
+        ]
         cls.fechar()
         return objs
 

@@ -15,17 +15,17 @@ class ProfissionalDAO(DAO):
     @classmethod
     def listar(cls):
         cls.abrir()
-        sql = "SELECT * FROM profissional"
+        sql = "SELECT id, nome, email, especialidade, senha, imagem FROM profissional"
         cursor = cls.execute(sql)
         rows = cursor.fetchall()
-        objs = [Profissional(id, nome, email, especialidade, senha) for (id, nome, email, especialidade, senha) in rows]
+        objs = [Profissional(id, nome, email, especialidade, senha, imagem) for (id, nome, email, especialidade, senha, imagem) in rows]
         cls.fechar()
         return objs
 
     @classmethod
     def listar_id(cls, id):
         cls.abrir()
-        sql = "SELECT * FROM profissional WHERE id = ?"
+        sql = "SELECT id, nome, email, especialidade, senha, imagem FROM profissional WHERE id = ?"
         cursor = cls.execute(sql, (id,))
         row = cursor.fetchone()
         obj = Profissional(*row) if row else None
@@ -36,7 +36,7 @@ class ProfissionalDAO(DAO):
     def atualizar(cls, obj):
         cls.abrir()
         sql = """
-            UPDATE profissional SET nome=?, email=?, fone=?, senha=?, imagem=?
+            UPDATE profissional SET nome=?, email=?, especialidade=?, senha=?, imagem=?
             WHERE id=?
         """
         cls.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_especialidade(), obj.get_senha(), obj.get_imagem(), obj.get_id()))
