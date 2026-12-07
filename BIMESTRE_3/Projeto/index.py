@@ -16,6 +16,11 @@ from templates.registraratendimentoui import RegistrarAtendimentoUI
 from templates.fazerpagamentosui import FazerPagamentosUI
 from templates.listarhorariosconfirmadosHojeUI import ListarHorariosConfirmadosHojeUI
 from templates.listaragendaprofissionalui import ListarAgendaProfissionalUI
+from templates.totalmeusatendimentosui import TotalMeusAtendimentosUI
+from templates.totalatendimentosprofissionaisui import TotalAtendimentoProfissionaisUI
+from templates.agendasemanaui import AgendaSemanaUI
+from templates.avaliarprofissionalui import AvaliarProfissionalUI
+from templates.notasprofissionaisui import NotasProfissionaisUI
 
 from service import Service
 import streamlit as st
@@ -27,21 +32,23 @@ class IndexUI:
         if op == "Abrir Conta": AbrirContaUI.main()
 
     def menu_cliente():
-        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Agendar Serviço", "Meus serviços", "Fazer pagamentos"])
+        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Agendar Serviço", "Meus serviços", "Fazer pagamentos", "Avaliar Profissionais"])
         if op == "Meus Dados": PerfilClienteUI.main()
         if op == "Agendar Serviço": AgendarServicoUI.main()
         if op == "Meus serviços": MeusServicosUI.main()
         if op == "Fazer pagamentos": FazerPagamentosUI.main()
+        if op == "Avaliar Profissionais": AvaliarProfissionalUI.main()
 
     def menu_profissional():
-        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Abrir minha agenda", "Confirmar Agendamento", "Registrar Atendimento"])
+        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Abrir minha agenda", "Confirmar Agendamento", "Registrar Atendimento", "Totalizar Meus Atendimentos"])
         if op == "Meus Dados": PerfilProfissionalUI.main()
         if op == "Abrir minha agenda": AbrirMinhaAgendaUI.main()
         if op == "Confirmar Agendamento": ConfirmarServicoUI.main()
         if op == "Registrar Atendimento": RegistrarAtendimentoUI.main()
+        if op == "Totalizar Meus Atendimentos": TotalMeusAtendimentosUI.main()
 
     def menu_admin():
-        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Clientes", "Serviços", "Horários", "Profissionais", "Atendimentos", "Horários Hoje", "Agendas Profissionais"])
+        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Clientes", "Serviços", "Horários", "Profissionais", "Atendimentos", "Horários Hoje", "Agendas Profissionais", "Total de Atendimentos dos Profissionais", "Agenda Semanal", "Notas dos Profissionais"])
         if op == "Meus Dados": AdminUI.main()
         if op == "Clientes": ManterClienteUI.main()
         if op == "Serviços": ManterServicoUI.main()
@@ -50,6 +57,9 @@ class IndexUI:
         if op == "Atendimentos": ManterAtendimentoUI.main()
         if op == "Horários Hoje": ListarHorariosConfirmadosHojeUI.main()
         if op == "Agendas Profissionais": ListarAgendaProfissionalUI.main()
+        if op == "Total de Atendimentos dos Profissionais": TotalAtendimentoProfissionaisUI.main()
+        if op == "Agenda Semanal": AgendaSemanaUI.main()
+        if op == "Notas dos Profissionais": NotasProfissionaisUI.main()
 
     def sair_do_sistema():
         if st.sidebar.button("Sair"):

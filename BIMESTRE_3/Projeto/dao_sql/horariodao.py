@@ -29,10 +29,14 @@ class HorarioDAO(DAO):
     @classmethod
     def listar_id(cls, id):
         cls.abrir()
-        sql = "SELECT * FROM horario WHERE id = ?"
+        sql = "SELECT id, data, confirmado, id_cliente, id_servico, id_profissional FROM horario WHERE id = ?"
         cursor = cls.execute(sql, (id,))
         row = cursor.fetchone()
-        obj = Horario(*row) if row else None
+        if row:
+            id, data, confirmado, id_cliente, id_servico, id_profissional = row
+            obj = Horario(id, datetime.fromisoformat(data), confirmado, id_cliente, id_servico, id_profissional)
+        else:
+            obj = None
         cls.fechar()
         return obj
 

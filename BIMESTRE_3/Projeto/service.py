@@ -10,6 +10,8 @@ from models.profissional import Profissional
 from dao_sql.profissionaldao import ProfissionalDAO
 from models.atendimentoitens import AtendimentoItens
 from dao_sql.atendimentoitensdao import AtendimentoItensDAO
+from models.avaliacao import Avaliacao
+from dao_sql.avaliacaodao import AvaliacaoDAO
 from datetime import datetime, timedelta
 
 class Service:
@@ -84,7 +86,6 @@ class Service:
 
     @staticmethod
     def horario_inserir(data, confirmado, id_cliente, id_servico, id_profissional):
-        #Não pode ser o mesmo profissional
         horarios = HorarioDAO().listar()
         for h in horarios: 
             profissional = h.get_id_profissional()
@@ -101,8 +102,7 @@ class Service:
         r.sort(key = lambda obj : obj.get_data())
         return r
     @staticmethod
-    def horario_listar_id(id):
-        return HorarioDAO().listar_id(id)
+    def horario_listar_id(id): return HorarioDAO().listar_id(id)
     @staticmethod
     def horario_atualizar(id, data, confirmado, id_cliente, id_servico, id_profissional):
         horarios = HorarioDAO().listar()
@@ -324,3 +324,104 @@ class Service:
             if h.get_confirmado() and h.get_id_profissional() == id_profissional and h.get_id_servico() in dic and dt_inicial <= h.get_data().date() <= dt_final:
                 dic[h.get_id_servico()] += 1
         return dic
+    
+    @staticmethod
+    def total_atendimentos_profissionais(dt_inicial, dt_final):
+        horarios = Service.horario_listar()
+        profissionais = Service.profissional_listar()
+        resultado = {}
+
+        for p in profissionais:
+            total = 0
+            for h in horarios:
+                if (
+                    h.get_id_profissional() == p.get_id()
+                    and h.get_id_servico() not in (None, 0)
+                    and dt_inicial <= h.get_data().date() <= dt_final
+                ):
+                    total += 1
+            resultado[p.get_nome()] = total
+
+        return resultado
+
+    @staticmethod
+    def agenda_semana():
+        hoje = datetime.now().date()
+        limite = hoje + timedelta(days=7)
+        horarios = Service.horario_listar()  # já vem ordenado da menor para a maior data
+
+        agenda = []
+        for h in horarios:
+            data_horario = h.get_data().date()
+            # Verifica se está entre hoje e os próximos 7 dias e se está agendado
+            if hoje <= data_horario <= limite and h.get_id_cliente() not in (None, 0):
+                cliente = Service.cliente_listar_id(h.get_id_cliente())
+                servico = Service.servico_listar_id(h.get_id_servico())
+                profissional = Service.profissional_listar_id(h.get_id_profissional())
+
+                agenda.append({
+                    "id": h.get_id(),
+                    "data": h.get_data().strftime("%d/%m/%Y %H:%M"),
+                    "cliente": cliente.get_nome() if cliente else "",
+                    "servico": servico.get_descricao() if servico else "",
+                    "profissional": profissional.get_nome() if profissional else ""
+                })
+        return agenda
+
+    @staticmethod
+    def avaliacao_inserir(nota, id_profissional, id_cliente):
+        horarios_cliente = Service.cliente_visualizar_agenda(id_cliente)
+        teve_atendimento = any(
+            h.get_id_profissional() == id_profissional and h.get_confirmado()
+            for h in horarios_cliente
+        )
+        if not teve_atendimento:
+            raise ValueError("Você só pode avaliar profissionais com quem já teve atendimento.")
+
+        for a in AvaliacaoDAO().listar():
+            if a.get_id_profissional() == id_profissional and a.get_id_cliente() == id_cliente:
+                raise ValueError("Você já avaliou este profissional.")
+
+        obj = Avaliacao(0, nota, id_profissional, id_cliente)
+        AvaliacaoDAO().inserir(obj)
+
+    @staticmethod
+    def avaliacao_listar():
+        return AvaliacaoDAO().listar()
+
+    @staticmethod
+    def avaliacao_listar_id(id):
+        return AvaliacaoDAO().listar_id(id)
+
+    @staticmethod
+    def avaliacao_atualizar(id, nota, id_profissional, id_cliente):
+        obj = Avaliacao(id, nota, id_profissional, id_cliente)
+        AvaliacaoDAO().atualizar(obj)
+
+    @staticmethod
+    def avaliacao_excluir(id):
+        AvaliacaoDAO().excluir(id)
+
+    @staticmethod
+    def profissionais_para_avaliar(id_cliente):
+        horarios_cliente = Service.cliente_visualizar_agenda(id_cliente)
+        ids_atendidos = {
+            h.get_id_profissional()
+            for h in horarios_cliente
+            if h.get_confirmado()
+        }
+        ids_ja_avaliados = {
+            a.get_id_profissional()
+            for a in AvaliacaoDAO().listar()
+            if a.get_id_cliente() == id_cliente
+        }
+        ids_disponiveis = ids_atendidos - ids_ja_avaliados
+        return [p for p in Service.profissional_listar() if p.get_id() in ids_disponiveis]
+
+    @staticmethod
+    def profissional_media_nota(id_profissional):
+        avaliacoes = AvaliacaoDAO().listar()
+        notas = [a.get_nota() for a in avaliacoes if a.get_id_profissional() == id_profissional]
+        if len(notas) == 0:
+            return None
+        return round(sum(notas) / len(notas), 1)
