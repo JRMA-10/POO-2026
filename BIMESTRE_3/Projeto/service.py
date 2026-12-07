@@ -192,66 +192,87 @@ class Service:
         return agendamentos
 
     @staticmethod
-    def atendimento_inserir(data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario):
-        obj = Atendimento(0, data, queixa_principal, historico_saude, avaliacao, prescricao)
-        obj.set_id_horario(id_horario)
+    def atendimento_inserir(data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario, total=0.0, pago=False):
+        obj = Atendimento(0, data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario, total, pago)
         AtendimentoDAO().inserir(obj)
+
     @staticmethod
     def atendimento_listar():
         return AtendimentoDAO().listar()
+
     @staticmethod
     def atendimento_listar_id(id):
         return AtendimentoDAO().listar_id(id)
+
     @staticmethod
     def atendimento_atualizar(id, data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario):
-        obj = Atendimento(id, data, queixa_principal, historico_saude, avaliacao, prescricao)
-        obj.set_id_horario(id_horario)
+        # Mantém o total e o status pago que já estavam salvos no banco
+        atual = Service.atendimento_listar_id(id)
+        total = atual.get_total() if atual else 0.0
+        pago = atual.get_pago() if atual else False
+        obj = Atendimento(id, data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario, total, pago)
         AtendimentoDAO().atualizar(obj)
+
     @staticmethod
     def atendimento_excluir(id):
-        AtendimentoDAO().excluir(id)
+        obj = Service.atendimento_listar_id(id)
+        if obj:
+            AtendimentoDAO().excluir(obj)
 
     @staticmethod
     def atendimento_itens_listar_por_atendimento(id_atendimento):
-        atendimento_itens = []
-        for i in Service.atendimento_itens_listar(): 
-            if i.get_id_atendimento() == id_atendimento: 
-                atendimento_itens.append(i)
-        return atendimento_itens
+        return [
+            i for i in Service.atendimento_itens_listar()
+            if i.get_id_atendimento() == id_atendimento
+        ]
+
     @staticmethod
     def atendimento_calcular_total(id_atendimento):
         itens = Service.atendimento_itens_listar_por_atendimento(id_atendimento)
-        total = 0.0
-        for item in itens:
-            total += item.get_valor()
-        return total
+        return sum(item.get_valor() for item in itens)
 
     @staticmethod
-    def pagar_atendimento(a): 
+    def _atualizar_total_atendimento(id_atendimento):
+        atendimento = Service.atendimento_listar_id(id_atendimento)
+        if atendimento:
+            total = Service.atendimento_calcular_total(id_atendimento)
+            atendimento.set_total(total)
+            AtendimentoDAO().atualizar(atendimento)
+
+    @staticmethod
+    def pagar_atendimento(a):
         a.set_pago(True)
         AtendimentoDAO().atualizar(a)
 
     @staticmethod
     def atendimento_itens_inserir(id_atendimento, id_servico, qnt, valor):
         obj = AtendimentoItens(0, id_atendimento, id_servico, qnt, valor)
-        total = Service.atendimento_calcular_total(id_atendimento)
-        atendimento = Service.atendimento_listar_id(id_atendimento)
-        atendimento.set_total(total)
-        AtendimentoDAO().atualizar(atendimento)
+        # 1º: insere o item no banco
         AtendimentoItensDAO().inserir(obj)
+        # 2º: depois recalcula o total já incluindo o item novo
+        Service._atualizar_total_atendimento(id_atendimento)
+
     @staticmethod
     def atendimento_itens_listar():
         return AtendimentoItensDAO().listar()
+
     @staticmethod
     def atendimento_itens_listar_id(id):
         return AtendimentoItensDAO().listar_id(id)
+
     @staticmethod
-    def atendimento_itens_atualizar(id, id_atendimento, id_servico, qnt):
-        obj = AtendimentoItens(id, id_atendimento, id_servico, qnt)
+    def atendimento_itens_atualizar(id, id_atendimento, id_servico, qnt, valor):
+        obj = AtendimentoItens(id, id_atendimento, id_servico, qnt, valor)
         AtendimentoItensDAO().atualizar(obj)
+        Service._atualizar_total_atendimento(id_atendimento)
+
     @staticmethod
     def atendimento_itens_excluir(id):
-        AtendimentoItensDAO().excluir(id)
+        obj = Service.atendimento_itens_listar_id(id)
+        if obj:
+            id_atendimento = obj.get_id_atendimento()
+            AtendimentoItensDAO().excluir(obj)
+            Service._atualizar_total_atendimento(id_atendimento)
      
     @staticmethod
     def profissional_inserir(nome, email, especialidade, senha, imagem=''):

@@ -1,23 +1,38 @@
+import os
 import sqlite3
 
 class Database:
     conn = None
-    nome_bd = "agenda.db"
+    # Garante que ele sempre abra o agenda.db que está na mesma pasta do database.py
+    nome_bd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "agenda.db")
 
     @classmethod
     def abrir(cls):
         cls.conn = sqlite3.connect(cls.nome_bd)
         cls.conn.execute("PRAGMA foreign_keys = ON")
- 
+
     @classmethod
     def fechar(cls):
         cls.conn.close()
 
     @classmethod
-    def execute(cls, sql, params = None):
+    def execute(cls, sql, params=None):
         cursor = cls.conn.cursor()
         cursor.execute(sql, params or [])
         cls.conn.commit()
+
+    @classmethod
+    def adicionando_informacoes(cls):
+        # No SQLite, cada coluna precisa de um ALTER TABLE separado
+        colunas = [
+            "ALTER TABLE atendimento ADD COLUMN total REAL;",
+            "ALTER TABLE atendimento ADD COLUMN pago INTEGER DEFAULT 0;"
+        ]
+        for sql in colunas:
+            try:
+                cls.execute(sql)
+            except sqlite3.OperationalError:
+                pass  # Ignora se a coluna já existir no banco
 
     @classmethod
     def criar_tabelas(cls):
@@ -44,6 +59,7 @@ class Database:
                 imagem TEXT
             );
         """)
+
         # --------------------- Tabela Servico ---------------------
         cls.execute("""
             CREATE TABLE IF NOT EXISTS servico (
@@ -83,19 +99,23 @@ class Database:
                 FOREIGN KEY (id_horario) REFERENCES horario(id) ON DELETE CASCADE
             );
         """)
+
+        # --------------------- Tabela AtendimentoItens ---------------------
         cls.execute("""
             CREATE TABLE IF NOT EXISTS atendimentoitens (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 id_atendimento INTEGER NOT NULL,
                 id_servico INTEGER NULL,
-                qtd TEXT INTEGER,
-                valor FLOAT NULL,
+                qtd INTEGER,
+                valor REAL NULL,
 
-                FOREIGN KEY (id_atendimento) REFERENCES atendimento(id) ON DELETE CASCADE
+                FOREIGN KEY (id_atendimento) REFERENCES atendimento(id) ON DELETE CASCADE,
                 FOREIGN KEY (id_servico) REFERENCES servico(id) ON DELETE CASCADE
             );
         """)
 
-Database.abrir()
-Database.criar_tabelas()
-Database.fechar()
+if __name__ == "__main__":
+    Database.abrir()
+    Database.criar_tabelas()
+    Database.adicionando_informacoes()
+    Database.fechar()

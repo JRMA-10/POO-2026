@@ -1,22 +1,28 @@
 from datetime import datetime
 
 class Atendimento:
-    def __init__(self, id, data, queixa_principal, historico_saude, avaliacao, prescricao):
+    def __init__(self, id, data, queixa_principal, historico_saude, avaliacao, prescricao,id_horario=0, total=0, pago=False):
         self.set_id(id)
         self.set_data(data)
         self.set_queixa_principal(queixa_principal)
         self.set_historico_saude(historico_saude)
         self.set_avaliacao(avaliacao)
         self.set_prescricao(prescricao)
-        self.set_id_horario(0)
-        self.set_total(0)
-        self.set_pago(False)
+        self.set_id_horario(id_horario)
+        self.set_total(total)
+        self.set_pago(pago)
     
     def set_id(self, id):
         if id < 0: raise ValueError("Id deve ser positivo")
         self.__id = id
     def set_data(self, data):
-        if data > datetime.now(): raise ValueError("Data deve ser informada")
+        if isinstance(data, str):
+            try:
+                data = datetime.fromisoformat(data)
+            except ValueError:
+                data = datetime.strptime(data, "%d/%m/%Y")
+        if data > datetime.now():
+            raise ValueError("Data deve ser informada")
         self.__data = data
     def set_queixa_principal(self, queixa_principal):
         if queixa_principal == "": raise ValueError("Queixa principal deve ser informada")
