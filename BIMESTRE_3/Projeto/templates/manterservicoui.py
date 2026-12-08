@@ -28,8 +28,9 @@ class ManterServicoUI:
                 st.success("Serviço inserido com sucesso")
             except ValueError: 
                 st.error("Descrição ou valor inválidos")
-            time.sleep(2)
-            st.rerun() # Roda novamente
+            finally: 
+                time.sleep(2)
+                st.rerun() # Roda novamente
     def atualizar():
         servicos = Service.servico_listar()
         if len(servicos) == 0: st.write("Nenhum serviço cadastrado")
@@ -38,19 +39,27 @@ class ManterServicoUI:
             descr = st.text_input("Informe a nova descrição", op.get_descricao())
             valor = st.text_input("Informe o novo valor", str(op.get_valor()))
             if st.button("Atualizar"):
-                id = op.get_id()
-                Service.servico_atualizar(id, descr, float(valor))
-                st.success("Serviço atualizado com sucesso")
-                time.sleep(2)
-                st.rerun()
+                try: 
+                    id = op.get_id()
+                    Service.servico_atualizar(id, descr, float(valor))
+                    st.success("Serviço atualizado com sucesso")
+                except ValueError as e: 
+                    st.error(e)
+                finally: 
+                    time.sleep(2)
+                    st.rerun()
     def excluir():
         servicos = Service.servico_listar()
         if len(servicos) == 0: st.write("Nenhum serviço cadastrado")
         else:
             op = st.selectbox("Exclusão de Serviços", servicos)
             if st.button("Excluir"):
-                id = op.get_id()
-                Service.servico_excluir(id)
-                st.success("Serviço excluído com sucesso")
-                time.sleep(2)
-                st.rerun()
+                try: 
+                    id = op.get_id()
+                    Service.servico_excluir(id)
+                    st.success("Serviço excluído com sucesso")
+                except ValueError as e: 
+                    st.error(e)
+                finally: 
+                    time.sleep(2)
+                    st.rerun()

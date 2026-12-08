@@ -16,7 +16,7 @@ class ManterClienteUI:
         if len(clientes) == 0: st.write("Nenhum cliente cadastrado")
         else:
             list_dic = []
-            for obj in clientes: list_dic.append(obj.to_json()) # Envia o obj para JSON
+            for obj in clientes: list_dic.append({"id" : obj.get_id(), "Nome" : obj.get_nome(), "Email" : obj.get_email(), "Fone" : obj.get_fone(), "Senha" : obj.get_senha()}) # Envia o obj para JSON
             df = pd.DataFrame(list_dic)
             st.dataframe(df)
     def inserir():
@@ -42,17 +42,30 @@ class ManterClienteUI:
             nome = st.text_input("Novo nome", op.get_nome())
             email = st.text_input("Novo e-mail", op.get_email())
             fone = st.text_input("Novo fone", op.get_fone())
+            senha = st.text_input("Nova senha", op.get_senha())
             if st.button("Atualizar"):
-                id = op.get_id()
-                Service.cliente_atualizar(id, nome, email, fone)
-                st.success("Cliente atualizado com sucesso")
+                try: 
+                    id = op.get_id()
+                    Service.cliente_atualizar(id, nome, email, fone, senha)
+                    st.success("Cliente atualizado com sucesso")
+                except ValueError: 
+                    st.error("Dados não foram alterados!")
+                finally:
+                    time.sleep(2)
+                    st.rerun()
     def excluir():
         clientes = Service.cliente_listar()
         if len(clientes) == 0: st.write("Nenhum cliente cadastrado")
         else: 
             op = st.selectbox("Exclusão de Clientes", clientes)
-            if st.button("Excluir"): 
-                id = op.get_id()
-                Service.cliente_excluir(id)
-                st.success("Cliente excluído com sucesso")
-                st.rerun()
+            if st.button("Excluir"):
+                try: 
+                    id = op.get_id()
+                    Service.cliente_excluir(id)
+                    st.success("Cliente excluído com sucesso")
+                    st.rerun()
+                except ValueError as e: 
+                    st.error(e)
+                finally:
+                    time.sleep(2)
+                    st.rerun()

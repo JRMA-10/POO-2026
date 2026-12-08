@@ -17,7 +17,9 @@ class ManterProfissionalUI:
         if len(profissionais) == 0: st.write("Nenhum profissional cadastrado")
         else:
             list_dic = []
-            for obj in profissionais: list_dic.append(obj.to_json())
+            for obj in profissionais: list_dic.append({
+                "ID" : obj.get_id(), "Nome" : obj.get_nome(), "Email" : obj.get_email(), "Especialidade" : obj.get_especialidade(), "Senha" : obj.get_senha()
+            })
             df = pd.DataFrame(list_dic)
             st.dataframe(df)
 

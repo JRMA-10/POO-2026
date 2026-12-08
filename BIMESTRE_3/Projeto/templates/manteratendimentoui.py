@@ -19,7 +19,7 @@ class ManterAtendimentoUI:
             list_dic = []
             for obj in atendimentos:
                 horario = Service.horario_listar_id(obj.get_id_horario())
-                list_dic.append({"id": obj.get_id(), "data": obj.get_data(), "queixa_principal": obj.get_queixa_principal(), "historico_saude": obj.get_historico_saude(), "avaliacao": obj.get_avaliacao(), "prescricao": obj.get_prescricao(), "id_horario": horario.get_data()})
+                list_dic.append({"id": obj.get_id(), "data": obj.get_data(), "queixa_principal": obj.get_queixa_principal(), "historico_saude": obj.get_historico_saude(), "avaliacao": obj.get_avaliacao(), "prescricao": obj.get_prescricao(), "horário": horario.get_data()})
             df = pd.DataFrame(list_dic)
             st.dataframe(df)
     def inserir():
@@ -30,12 +30,16 @@ class ManterAtendimentoUI:
         avaliacao = st.text_input("Informe a avaliação médica")
         prescricao = st.text_input("Informe a prescrição")
         if st.button("Inserir"):
-            id_horario = None
-            if data != None: id_horario = data.get_id()
-            Service.atendimento_inserir(data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario)
-            st.success("Atendimento inserido com sucesso")
-            time.sleep(2)
-            st.rerun()
+            try: 
+                id_horario = None
+                if data != None: id_horario = data.get_id()
+                Service.atendimento_inserir(data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario)
+                st.success("Atendimento inserido com sucesso")
+            except ValueError as e:
+                st.error(e)
+            finally: 
+                time.sleep(2)
+                st.rerun()
     def atualizar():
         atendimentos = Service.atendimento_listar()
         if len(atendimentos) == 0: st.write("Nenhum atendimento cadastrado")
@@ -56,21 +60,31 @@ class ManterAtendimentoUI:
             horario = st.selectbox("Informe o novo horario", horarios, index=default_idx, key="horario_atualizar")
             
             if st.button("Atualizar Atendimento", key="btn_atualizar"):
-                id_horario_novo = None
-                if horario != None: 
-                    id_horario_novo = horario.get_id()
-                
-                Service.atendimento_atualizar(op.get_id(), datetime.strptime(data, "%d/%m/%Y %H:%M"), queixa_principal, historico_saude, avaliacao, prescricao, id_horario_novo)
-                
-                st.success("Atendimento atualizado com sucesso")
-                time.sleep(2)
-                st.rerun()
+                try: 
+                    id_horario_novo = None
+                    if horario != None: 
+                        id_horario_novo = horario.get_id()
+                    
+                    Service.atendimento_atualizar(op.get_id(), datetime.strptime(data, "%d/%m/%Y %H:%M"), queixa_principal, historico_saude, avaliacao, prescricao, id_horario_novo)
+                    
+                    st.success("Atendimento atualizado com sucesso")
+                except ValueError as e: 
+                    st.error(e)
+                finally: 
+                    time.sleep(2)
+                    st.rerun()
     def excluir():
         atendimentos = Service.atendimento_listar()
         if len(atendimentos) == 0: st.write("Nenhum atendimento cadastrado")
         else: 
             op = st.selectbox("Exclusão de Atendimentos", atendimentos)
-            if st.button("Excluir"): 
-                id = op.get_id()
-                Service.atendimento_excluir(id)
-                st.success("Atendimento excluído com sucesso")
+            if st.button("Excluir"):
+                try: 
+                    id = op.get_id()
+                    Service.atendimento_excluir(id)
+                    st.success("Atendimento excluído com sucesso")
+                except ValueError as e: 
+                    st.error(e)
+                finally: 
+                    time.sleep(2)
+                    st.rerun()

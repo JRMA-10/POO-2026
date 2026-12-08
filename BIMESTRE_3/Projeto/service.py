@@ -31,11 +31,10 @@ class Service:
     def cliente_listar_id(id):
         return ClienteDAO().listar_id(id)
     @staticmethod
-    def cliente_atualizar(id, nome, email, fone, senha, foto, imagem=''):
+    def cliente_atualizar(id, nome, email, fone, senha, imagem=''):
         clientes = ClienteDAO().listar()
         for c in clientes: 
-            #if c.get_email().strip() == email.strip() or email.strip() == 'admin': raise ValueError('Email igual a existente')
-            if email.strip() == 'admin': raise ValueError('Email igual a existente')
+            if c.get_email().strip() == email.strip() and c.get_nome() == nome and c.get_fone() == fone and c.get_senha() == senha or email.strip() == 'admin': raise ValueError()
         obj = Cliente(id, nome, email, fone, senha, imagem)
         ClienteDAO().atualizar(obj)
 
@@ -45,7 +44,7 @@ class Service:
         for a in atendimentos: 
             id_horario = a.get_id_horario()
             horario = HorarioDAO().listar_id(id_horario)
-            if horario.get_id_cliente() == id and horario.get_confirmado(): raise ValueError
+            if horario.get_id_cliente() == id and horario.get_confirmado(): raise ValueError("Cliente cadastrado em serviços!")
             ClienteDAO().excluir(id)
 
     @staticmethod
