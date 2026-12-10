@@ -9,10 +9,14 @@ class AdminUI:
         st.subheader("Alteração de senha")
         st.text_input('Nome', admin.get_nome(), disabled = True)
         st.text_input('Email', admin.get_email(), disabled = True)
-        st.text_input('Telefone', admin.get_fone(), disabled = True)
+        st.text_input('Telefone', admin.get_fone())
         senha = st.text_input('Nova senha', admin.get_senha())
         if st.button("Atualizar"):
-            Service.cliente_atualizar(admin.get_nome(), admin.get_email(), admin.get_fone(), senha)
-            st.success("Cliente atualizado com sucesso")
-            time.sleep(2)
-            st.rerun()
+            try: 
+                Service.cliente_atualizar(admin.get_id(), admin.get_nome(), admin.get_email(), admin.get_fone(), senha)
+                st.success("Admin atualizado com sucesso")
+            except ValueError as e: 
+                  st.error(e)
+            finally:
+                time.sleep(2)
+                st.rerun()

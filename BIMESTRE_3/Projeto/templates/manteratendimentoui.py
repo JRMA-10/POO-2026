@@ -12,34 +12,58 @@ class ManterAtendimentoUI:
         with tab2: ManterAtendimentoUI.inserir()
         with tab3: ManterAtendimentoUI.atualizar()
         with tab4: ManterAtendimentoUI.excluir()
+        
     def listar():
         atendimentos = Service.atendimento_listar()
-        if len(atendimentos) == 0: st.write("Nenhum atendimento cadastrado")
+        if len(atendimentos) == 0:
+            st.write("Nenhum atendimento cadastrado")
         else:
             list_dic = []
             for obj in atendimentos:
                 horario = Service.horario_listar_id(obj.get_id_horario())
-                list_dic.append({"id": obj.get_id(), "data": obj.get_data(), "queixa_principal": obj.get_queixa_principal(), "historico_saude": obj.get_historico_saude(), "avaliacao": obj.get_avaliacao(), "prescricao": obj.get_prescricao(), "horário": horario.get_data()})
+                data_horario = horario.get_data() if horario is not None else None
+                list_dic.append({
+                    "id": obj.get_id(),
+                    "data": obj.get_data(),
+                    "queixa_principal": obj.get_queixa_principal(),
+                    "historico_saude": obj.get_historico_saude(),
+                    "avaliacao": obj.get_avaliacao(),
+                    "prescricao": obj.get_prescricao(),
+                    "horário": data_horario,
+                })
             df = pd.DataFrame(list_dic)
             st.dataframe(df)
     def inserir():
         horarios = Service.horario_listar()
-        data = st.selectbox("Informe o horário", horarios, index = None)
+        horario = st.selectbox("Informe o horário", horarios, index=None)
         queixa_principal = st.text_input("Informe a queixa principal")
         historico_saude = st.text_input("Informe o histórico de saúde")
         avaliacao = st.text_input("Informe a avaliação médica")
         prescricao = st.text_input("Informe a prescrição")
+
         if st.button("Inserir"):
-            try: 
-                id_horario = None
-                if data != None: id_horario = data.get_id()
-                Service.atendimento_inserir(data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario)
+            try:
+                if horario is None:
+                    raise ValueError("Selecione um horário")
+
+                id_horario = horario.get_id()
+                data_atendimento = horario.get_data()
+
+                Service.atendimento_inserir(
+                    data_atendimento,
+                    queixa_principal,
+                    historico_saude,
+                    avaliacao,
+                    prescricao,
+                    id_horario,
+                )
                 st.success("Atendimento inserido com sucesso")
             except ValueError as e:
                 st.error(e)
             finally: 
                 time.sleep(2)
                 st.rerun()
+
     def atualizar():
         atendimentos = Service.atendimento_listar()
         if len(atendimentos) == 0: st.write("Nenhum atendimento cadastrado")

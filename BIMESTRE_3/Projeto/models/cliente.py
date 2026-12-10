@@ -42,5 +42,5 @@ class Cliente:
     def from_json(dic): return Cliente(dic['id'], dic['nome'], dic['email'], dic['fone'], dic['senha'], dic['imagem'])
 
     def __str__(self): 
-        return f'ID: {self.__id} | NOME: {self.__nome} | EMAIL: {self.__email} | TELEFONE: {self.__fone} | SENHA: {self.__senha} | IMAGEM: {self.__imagem}'
+        return f'ID: {self.__id} | NOME: {self.__nome} | EMAIL: {self.__email} | TELEFONE: {self.__fone}'
     

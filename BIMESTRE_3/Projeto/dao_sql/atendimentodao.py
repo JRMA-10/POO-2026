@@ -48,5 +48,5 @@ class AtendimentoDAO(DAO):
     def excluir(cls, obj):
         cls.abrir()
         sql = "DELETE FROM atendimento WHERE id=?"
-        cls.execute(sql, (obj,))
+        cls.execute(sql, (obj.get_id(),))
         cls.fechar()

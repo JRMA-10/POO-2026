@@ -17,7 +17,7 @@ class MeusServicosUI:
                 if servico != None: servico = servico.get_descricao()
                 if profissional != None: profissional = profissional.get_nome()
                 list_dic.append({"id" : obj.get_id(), "data" : obj.get_data(),
-                "confirmado" : obj.get_confirmado(),
+                "confirmado" : bool(obj.get_confirmado()),
                 "serviço" : servico, "Profissional" : profissional})
             df = pd.DataFrame(list_dic)
             st.dataframe(df)

@@ -32,20 +32,42 @@ class Service:
         return ClienteDAO().listar_id(id)
     @staticmethod
     def cliente_atualizar(id, nome, email, fone, senha, imagem=''):
+        nome_limpo = nome.strip()
+        email_limpo = email.strip()
         clientes = ClienteDAO().listar()
-        for c in clientes: 
-            if c.get_email().strip() == email.strip() and c.get_nome() == nome and c.get_fone() == fone and c.get_senha() == senha or email.strip() == 'admin': raise ValueError()
+        cliente_atual = None
+        for c in clientes:
+            if c.get_id() == id:
+                cliente_atual = c
+            elif c.get_email().strip() == email_limpo:
+                raise ValueError('Email igual a existente')
+        eh_proprio_admin = (
+            cliente_atual is not None
+            and cliente_atual.get_nome().strip().lower() == 'admin'
+        )
+        if not eh_proprio_admin and (nome_limpo.lower() == 'admin' or email_limpo.lower() == 'admin'):
+            raise ValueError("Você não pode trocar seu nome para admin!")
+        if cliente_atual is not None:
+            if (
+                cliente_atual.get_email().strip() == email_limpo
+                and cliente_atual.get_nome() == nome
+                and cliente_atual.get_fone() == fone
+                and cliente_atual.get_senha() == senha
+                and cliente_atual.get_imagem() == imagem
+            ):
+                raise ValueError("Os dados não foram alterados")
         obj = Cliente(id, nome, email, fone, senha, imagem)
         ClienteDAO().atualizar(obj)
 
     @staticmethod
     def cliente_excluir(id):
         atendimentos = AtendimentoDAO().listar()
-        for a in atendimentos: 
+        for a in atendimentos:
             id_horario = a.get_id_horario()
             horario = HorarioDAO().listar_id(id_horario)
-            if horario.get_id_cliente() == id and horario.get_confirmado(): raise ValueError("Cliente cadastrado em serviços!")
-            ClienteDAO().excluir(id)
+            if horario != None and horario.get_id_cliente() == id and horario.get_confirmado():
+                raise ValueError("Cliente cadastrado em serviços!")
+        ClienteDAO().excluir(id)
 
     @staticmethod
     def cliente_criar_admin():
@@ -102,6 +124,7 @@ class Service:
         return r
     @staticmethod
     def horario_listar_id(id): return HorarioDAO().listar_id(id)
+
     @staticmethod
     def horario_atualizar(id, data, confirmado, id_cliente, id_servico, id_profissional):
         horarios = HorarioDAO().listar()
@@ -114,14 +137,20 @@ class Service:
         c.set_id_servico(id_servico)
         c.set_id_profissional(id_profissional)
         HorarioDAO().atualizar(c)
+
     @staticmethod
     def horario_excluir(id):
         horario = HorarioDAO().listar_id(id)
+        if horario is None:
+            raise ValueError("Horário não encontrado")
+
         atendimentos = AtendimentoDAO().listar()
-        for a in atendimentos: 
-            cliente = a.get_id_cliente()
-            if a.get_id_horario() == horario and cliente != None: raise ValueError
+        for a in atendimentos:
+            if a.get_id_horario() == horario.get_id() and a.get_id_cliente() is not None:
+                raise ValueError("Não é possível excluir um horário com atendimento agendado")
+
         HorarioDAO().excluir(id)
+
     @staticmethod
     def horario_listar_disponiveis(id_profissional): 
         r = []
@@ -196,8 +225,7 @@ class Service:
         AtendimentoDAO().inserir(obj)
 
     @staticmethod
-    def atendimento_listar():
-        return AtendimentoDAO().listar()
+    def atendimento_listar(): return AtendimentoDAO().listar()
 
     @staticmethod
     def atendimento_listar_id(id):

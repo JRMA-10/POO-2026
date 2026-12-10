@@ -33,7 +33,7 @@ class Profissional:
     def get_imagem(self): return self.__imagem
 
     def __str__(self):
-        return f"{self.__id} - {self.__nome} - {self.__email} - {self.__especialidade} - {self.__imagem}"
+        return f"{self.__id} - {self.__nome} - {self.__email} - {self.__especialidade}"
     
     def to_json(self):
         return { "id":self.__id, "nome":self.__nome, "email":self.__email, "especialidade":self.__especialidade, "senha" : self.__senha, "imagem" : {self.__imagem}}
