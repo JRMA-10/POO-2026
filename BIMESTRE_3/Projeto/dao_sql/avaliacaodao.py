@@ -6,10 +6,10 @@ class AvaliacaoDAO(DAO):
     def inserir(cls, obj):
         cls.abrir()
         sql = """
-            INSERT INTO avaliacao (nota, id_profissional, id_cliente, id_horario)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO avaliacao (nota, id_profissional, id_cliente)
+            VALUES (?, ?, ?)
         """
-        cls.execute(sql, (obj.get_nota(), obj.get_id_profissional(), obj.get_id_cliente(), obj.get_id_horario()))
+        cls.execute(sql, (obj.get_nota(), obj.get_id_profissional(), obj.get_id_cliente()))
         cls.fechar()
 
     @classmethod
@@ -25,7 +25,7 @@ class AvaliacaoDAO(DAO):
     @classmethod
     def listar_id(cls, id):
         cls.abrir()
-        sql = "SELECT id, nota, id_profissional, id_cliente, id_horario FROM avaliacao WHERE id = ?"
+        sql = "SELECT id, nota, id_profissional, id_cliente FROM avaliacao WHERE id = ?"
         cursor = cls.execute(sql, (id,))
         row = cursor.fetchone()
         obj = Avaliacao(*row) if row else None
@@ -36,7 +36,7 @@ class AvaliacaoDAO(DAO):
     def atualizar(cls, obj):
         cls.abrir()
         sql = """
-            UPDATE avaliacao SET nota=?, id_profissional=?, id_cliente=?, id_horario=?
+            UPDATE avaliacao SET nota=?, id_profissional=?, id_cliente=?
             WHERE id=?
         """
         cls.execute(sql, (obj.get_nota(), obj.get_id_profissional(), obj.get_id_cliente(), obj.get_id_horario(), obj.get_id()))
