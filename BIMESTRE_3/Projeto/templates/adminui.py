@@ -9,7 +9,7 @@ class AdminUI:
         st.subheader("Alteração de senha")
         st.text_input('Nome', admin.get_nome(), disabled = True)
         st.text_input('Email', admin.get_email(), disabled = True)
-        st.text_input('Telefone', admin.get_fone())
+        st.text_input('Telefone', admin.get_fone(), disabled = True)
         senha = st.text_input('Nova senha', admin.get_senha())
         if st.button("Atualizar"):
             try: 

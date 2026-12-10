@@ -10,16 +10,16 @@ caminho_banco = os.path.join(pasta_atual, "agenda.db")
 conn = sqlite3.connect(caminho_banco)
 cursor = conn.cursor()
 
+# Remove a tabela antiga (caso exista sem autoincrement ou com colunas erradas)
+cursor.execute("DROP TABLE IF EXISTS avaliacao")
+
+# Cria a tabela novamente com a estrutura correta
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS avaliacao (
+    CREATE TABLE avaliacao (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nota REAL NOT NULL,
         id_profissional INTEGER NOT NULL,
-        id_cliente INTEGER NOT NULL,
-        id_horario INTEGER NOT NULL UNIQUE,
-        FOREIGN KEY (id_profissional) REFERENCES profissional(id),
-        FOREIGN KEY (id_cliente) REFERENCES cliente(id),
-        FOREIGN KEY (id_horario) REFERENCES horario(id)
+        id_cliente INTEGER NOT NULL
     )
 """)
 

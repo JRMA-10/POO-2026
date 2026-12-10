@@ -39,7 +39,7 @@ class AvaliacaoDAO(DAO):
             UPDATE avaliacao SET nota=?, id_profissional=?, id_cliente=?
             WHERE id=?
         """
-        cls.execute(sql, (obj.get_nota(), obj.get_id_profissional(), obj.get_id_cliente(), obj.get_id_horario(), obj.get_id()))
+        cls.execute(sql, (obj.get_nota(), obj.get_id_profissional(), obj.get_id_cliente(), obj.get_id()))
         cls.fechar()
 
     @classmethod
